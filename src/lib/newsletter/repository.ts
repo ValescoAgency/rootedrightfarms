@@ -1,19 +1,20 @@
 import type { Subscriber } from "./types";
 
 export interface NewsletterRepository {
-  /**
-   * Insert a subscriber by email. Returns { subscriber, alreadyExisted }.
-   * When alreadyExisted is true the resendContactId on the returned row is
-   * whatever was previously stored, so callers can skip re-syncing to the
-   * provider.
-   */
+  /** Insert-only clients cannot read existing rows on conflicts. */
   upsertByEmail(
     email: string,
     source: string | null,
-  ): Promise<{ subscriber: Subscriber; alreadyExisted: boolean }>;
+  ): Promise<
+    | { subscriber: Subscriber; alreadyExisted: boolean }
+    | { subscriber: null; alreadyExisted: true }
+  >;
 
   /** Update the Resend contact id once a provider sync succeeds. */
-  setResendContactId(subscriberId: string, resendContactId: string): Promise<void>;
+  setResendContactId(
+    subscriberId: string,
+    resendContactId: string,
+  ): Promise<void>;
 }
 
 export function createInMemoryNewsletterRepository(): NewsletterRepository & {

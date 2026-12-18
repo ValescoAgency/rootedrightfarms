@@ -7,20 +7,6 @@ export interface NewsletterProvider {
   addContact(email: string): Promise<{ contactId: string }>;
 }
 
-/** Default no-op provider — used when env is missing or in unit tests. */
-export function createNoopNewsletterProvider(): NewsletterProvider & {
-  calls: string[];
-} {
-  const calls: string[] = [];
-  return {
-    calls,
-    async addContact(email) {
-      calls.push(email);
-      return { contactId: `noop-${email}` };
-    },
-  };
-}
-
 /** Resend Audiences provider. */
 export function createResendAudiencesProvider(params: {
   apiKey: string;

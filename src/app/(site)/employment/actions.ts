@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { verifyFormRequest } from "@/lib/submissions/verify-form-request";
 import { submitEmployment } from "@/lib/submissions/submit-employment";
 import { getEmploymentRepository } from "@/lib/submissions/supabase-employment-repository";
 import {
@@ -40,6 +41,9 @@ export async function submitEmploymentAction(
   _prev: Envelope<EmploymentRowAtRest> | null,
   formData: FormData,
 ): Promise<Envelope<EmploymentRowAtRest>> {
+  const rejection = await verifyFormRequest();
+  if (rejection) return rejection;
+
   const encryptionKey = process.env.PII_ENCRYPTION_KEY ?? "";
   if (!encryptionKey) {
     return {

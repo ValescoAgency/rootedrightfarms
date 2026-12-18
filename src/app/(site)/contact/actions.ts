@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { verifyFormRequest } from "@/lib/submissions/verify-form-request";
 import { submitContact } from "@/lib/submissions/submit";
 import { getContactRepository } from "@/lib/submissions/supabase-contact-repository";
 import {
@@ -36,6 +37,9 @@ export async function submitContactAction(
   _prev: Envelope<PersistedSubmission> | null,
   formData: FormData,
 ): Promise<Envelope<PersistedSubmission>> {
+  const rejection = await verifyFormRequest();
+  if (rejection) return rejection;
+
   const headerStore = await headers();
 
   const payload = {
