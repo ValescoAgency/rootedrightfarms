@@ -12,7 +12,7 @@ const EXEMPT_EXACT = new Set<string>([
   "/sitemap.xml",
 ]);
 
-const EXEMPT_PREFIXES = ["/_next/", "/api/"];
+const EXEMPT_PREFIXES = ["/_next/", "/api/", "/_vercel/insights/"];
 
 const STATIC_ASSET_EXT =
   /\.(svg|png|jpg|jpeg|gif|webp|avif|ico|css|js|map|woff2?|ttf|eot|mp4|webm|txt|xml|json)$/i;
