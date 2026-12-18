@@ -35,7 +35,7 @@ export default async function ContactPage({
 }) {
   const params = await searchParams;
   const defaultInquiry = parseInquiry(params.inquiry);
-  const { license } = getSiteConfig();
+  const { license, contact, social } = getSiteConfig();
 
   const trustItems = [
     { icon: ShieldCheck, label: `OBNDD Licensed · #${license.obndd}` },
@@ -100,10 +100,10 @@ export default async function ContactPage({
                   aria-hidden
                 />
                 <a
-                  href="tel:+15804000000"
+                  href={`tel:+1${contact.phone.replace(/\D/g, "")}`}
                   className="text-sm font-medium text-[var(--color-ink-inverse)] hover:text-[var(--color-accent)] transition-colors"
                 >
-                  (580) XXX-XXXX
+                  {contact.phone}
                 </a>
               </li>
               <li className="flex items-center gap-3 py-4">
@@ -129,12 +129,22 @@ export default async function ContactPage({
                   Ardmore, Oklahoma
                 </span>
               </li>
-              <li className="flex items-center gap-4 pt-4">
-                <InstagramIcon
-                  role="img"
-                  className="text-[var(--color-ink-inv-muted)] hover:text-[var(--color-ink-inverse)] transition-colors cursor-pointer"
-                  aria-label="Instagram"
-                />
+              <li className="pt-4">
+                <a
+                  href={`https://www.instagram.com/${social.instagram}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-3 text-sm font-medium text-[var(--color-ink-inverse)] hover:text-[var(--color-accent)] transition-colors"
+                >
+                  <InstagramIcon
+                    aria-hidden
+                    className="shrink-0 text-[var(--color-accent)]"
+                  />
+                  <span>
+                    <span className="sr-only">Instagram </span>
+                    @{social.instagram}
+                  </span>
+                </a>
               </li>
             </ul>
           </div>
