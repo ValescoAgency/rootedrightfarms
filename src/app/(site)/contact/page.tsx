@@ -1,3 +1,4 @@
+import { InstagramIcon } from "@/components/instagram-icon";
 import {
   ShieldCheck,
   Leaf,
@@ -6,7 +7,6 @@ import {
   Phone,
   Mail,
   MapPin,
-  Instagram,
 } from "lucide-react";
 import {
   INQUIRY_TYPES,
@@ -130,8 +130,8 @@ export default async function ContactPage({
                 </span>
               </li>
               <li className="flex items-center gap-4 pt-4">
-                <Instagram
-                  size={20}
+                <InstagramIcon
+                  role="img"
                   className="text-[var(--color-ink-inv-muted)] hover:text-[var(--color-ink-inverse)] transition-colors cursor-pointer"
                   aria-label="Instagram"
                 />
