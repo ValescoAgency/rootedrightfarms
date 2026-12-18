@@ -8,7 +8,7 @@ const emailSchema = z.string().trim().toLowerCase().email();
 
 export interface SubscribeDeps {
   repository: NewsletterRepository;
-  provider: NewsletterProvider;
+  provider: NewsletterProvider | null;
   rateLimiter: RateLimiter;
   /** Callable used to schedule the single retry — swappable for tests. */
   delay?: (ms: number) => Promise<void>;
@@ -45,35 +45,43 @@ export async function subscribeEmail(
     };
   }
 
-  const { subscriber, alreadyExisted } = await deps.repository.upsertByEmail(
-    parsed.data,
-    req.source ?? null,
-  );
-
-  // If the row already had a provider contact id we're fully synced.
-  if (alreadyExisted && subscriber.resendContactId) {
-    return { data: { alreadySubscribed: true }, error: null };
+  let saved;
+  try {
+    saved = await deps.repository.upsertByEmail(
+      parsed.data,
+      req.source ?? null,
+    );
+  } catch {
+    console.error("[newsletter] Could not save signup");
+    return {
+      data: null,
+      error: {
+        code: "storage_error",
+        message: "Could not save your signup. Please try again.",
+      },
+    };
   }
 
-  // Sync to provider with a single retry on transient failure. We treat ANY
-  // throw as transient — the provider decides whether it was actually a 5xx.
-  // Provider failures never leak to the user; the DB row is persisted either
-  // way so we can back-fill via a reconciliation job later.
-  try {
-    const { contactId } = await deps.provider.addContact(subscriber.email);
-    await deps.repository.setResendContactId(subscriber.id, contactId);
-  } catch (firstErr) {
-    console.warn("[newsletter] provider sync failed, retrying once", firstErr);
-    const delay = deps.delay ?? defaultDelay;
-    await delay(RETRY_DELAY_MS);
+  const { subscriber, alreadyExisted } = saved;
+  if (!deps.provider || !subscriber || subscriber.resendContactId) {
+    return { data: { alreadySubscribed: alreadyExisted }, error: null };
+  }
+
+  // Storage is authoritative. Retry the failed step without adding the
+  // same contact twice if only the Supabase update failed.
+  let contactId: string | undefined;
+  for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const { contactId } = await deps.provider.addContact(subscriber.email);
+      contactId ??= (await deps.provider.addContact(subscriber.email)).contactId;
       await deps.repository.setResendContactId(subscriber.id, contactId);
-    } catch (secondErr) {
-      console.error(
-        "[newsletter] provider sync failed after retry; row persisted unsynced",
-        secondErr,
-      );
+      break;
+    } catch {
+      if (attempt === 0) {
+        console.warn("[newsletter] provider sync failed, retrying once");
+        await (deps.delay ?? defaultDelay)(RETRY_DELAY_MS);
+      } else {
+        console.error("[newsletter] provider sync failed; signup saved");
+      }
     }
   }
 

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState } from "react";
-import { track } from "@vercel/analytics";
+import { useActionState, useState } from "react";
+import { useSubmissionEvent } from "@/components/use-submission-event";
 import {
   INQUIRY_TYPES,
   INQUIRY_LABELS,
@@ -23,13 +23,7 @@ const labelClass =
 export function ContactForm({ defaultInquiry }: Props) {
   const [state, formAction, pending] = useActionState(submitContactAction, null);
   const [inquiry, setInquiry] = useState<InquiryType>(defaultInquiry);
-  const tracked = useRef(false);
-  useEffect(() => {
-    if (state?.data && !tracked.current) {
-      tracked.current = true;
-      track("contact_submitted", { inquiry_type: state.data.inquiryType });
-    }
-  }, [state]);
+  useSubmissionEvent("contact_submitted", !!state?.data, state?.data?.inquiryType);
 
   if (state?.data) {
     return <ThanksOverlay />;
@@ -42,7 +36,12 @@ export function ContactForm({ defaultInquiry }: Props) {
       : null;
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form
+      action={formAction}
+      onReset={(event) => event.preventDefault()}
+      className="space-y-5"
+      noValidate
+    >
       <div>
         <label htmlFor="inquiryType" className={labelClass}>
           How can we help?

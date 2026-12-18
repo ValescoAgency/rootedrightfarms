@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useSubmissionEvent } from "@/components/use-submission-event";
 import { subscribeNewsletterAction } from "@/app/actions/newsletter";
 
 interface Props {
@@ -13,6 +14,8 @@ export function NewsletterSignup({ source = "footer", layout = "footer" }: Props
     subscribeNewsletterAction,
     null,
   );
+
+  useSubmissionEvent("newsletter_submitted", state?.data?.alreadySubscribed === false);
 
   if (state?.data) {
     return (
@@ -35,6 +38,7 @@ export function NewsletterSignup({ source = "footer", layout = "footer" }: Props
   return (
     <form
       action={formAction}
+      onReset={(event) => event.preventDefault()}
       noValidate
       className={
         stacked

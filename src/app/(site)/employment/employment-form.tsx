@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useSubmissionEvent } from "@/components/use-submission-event";
 import {
   EDUCATION_LEVELS,
   EDUCATION_LABELS,
@@ -19,6 +20,8 @@ export function EmploymentForm() {
   );
   const [isUsCitizen, setIsUsCitizen] = useState<"yes" | "no" | "">("");
   const [hasFelony, setHasFelony] = useState<"yes" | "no" | "">("");
+
+  useSubmissionEvent("employment_submitted", !!state?.data);
 
   if (state?.data) {
     return (
@@ -54,7 +57,12 @@ export function EmploymentForm() {
       : null;
 
   return (
-    <form action={formAction} className="space-y-6" noValidate>
+    <form
+      action={formAction}
+      onReset={(event) => event.preventDefault()}
+      className="space-y-6"
+      noValidate
+    >
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
           id="firstName"
@@ -122,6 +130,7 @@ export function EmploymentForm() {
           value={isUsCitizen}
           onChange={setIsUsCitizen}
         />
+        {errors.isUsCitizen ? <FieldError message="Select yes or no." /> : null}
       </fieldset>
 
       {isUsCitizen === "no" ? (
@@ -150,6 +159,7 @@ export function EmploymentForm() {
           value={hasFelony}
           onChange={setHasFelony}
         />
+        {errors.hasFelony ? <FieldError message="Select yes or no." /> : null}
       </fieldset>
 
       {hasFelony === "yes" ? (

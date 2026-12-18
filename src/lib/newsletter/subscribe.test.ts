@@ -78,6 +78,16 @@ describe("subscribeEmail", () => {
     expect(deps.repository.rows[0].resendContactId).toBe("ok-retry@b.com");
   });
 
+  it("retries a failed ID write without creating the provider contact again", async () => {
+    const deps = makeDeps();
+    vi.spyOn(console, "warn").mockImplementationOnce(() => {});
+    vi.spyOn(deps.repository, "setResendContactId").mockRejectedValueOnce(new Error());
+    await subscribeEmail(deps, { email: "test@example.org", ip: "127.0.0.1" });
+    expect(deps.provider.calls).toEqual(["test@example.org"]);
+    expect(deps.repository.rows[0].resendContactId).toBe("rsnd-test@example.org");
+    vi.restoreAllMocks();
+  });
+
   it("persists the row even if the provider fails twice", async () => {
     const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});

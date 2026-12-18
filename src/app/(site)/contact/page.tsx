@@ -12,6 +12,7 @@ import {
   INQUIRY_TYPES,
   type InquiryType,
 } from "@/lib/submissions/types";
+import { PhoneLink } from "./phone-link";
 import { ContactForm } from "./contact-form";
 import { getSiteConfig } from "@/lib/site-config";
 
@@ -99,12 +100,7 @@ export default async function ContactPage({
                   className="shrink-0 text-[var(--color-accent)]"
                   aria-hidden
                 />
-                <a
-                  href={`tel:+1${contact.phone.replace(/\D/g, "")}`}
-                  className="text-sm font-medium text-[var(--color-ink-inverse)] hover:text-[var(--color-accent)] transition-colors"
-                >
-                  {contact.phone}
-                </a>
+                <PhoneLink phone={contact.phone} />
               </li>
               <li className="flex items-center gap-3 py-4">
                 <Mail
