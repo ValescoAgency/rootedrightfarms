@@ -16,7 +16,7 @@ jobs:
     # Mismatch → browsers baked into the image won't match Playwright's expected
     # revisions and tests will fail at startup.
     container:
-      image: mcr.microsoft.com/playwright:v1.59.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001
     timeout-minutes: 15
     steps:

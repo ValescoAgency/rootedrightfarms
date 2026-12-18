@@ -22,7 +22,8 @@ const IMAGE_PATH_RE = /\/images\/[A-Za-z0-9_\-./]+?\.(?:png|jpe?g|webp|avif|svg|
 function collectReferencedImagePaths(): Map<string, string[]> {
   const refs = new Map<string, string[]>();
   for (const pattern of SCAN_GLOBS) {
-    for (const file of globSync(pattern, { cwd: ROOT, absolute: true })) {
+    for (const relativePath of globSync(pattern, { cwd: ROOT })) {
+      const file = path.join(ROOT, relativePath);
       if (file.includes("__tests__") || file.endsWith(".test.ts") || file.endsWith(".test.tsx")) {
         continue;
       }
@@ -47,7 +48,7 @@ describe("public image assets", () => {
     // Spot-check a representative image per section — catches scanner regressions.
     expect(paths).toContain("/images/home/hero-desktop.png");
     expect(paths).toContain("/images/home/hero-mobile.png");
-    expect(paths).toContain("/images/about/hero-desktop.jpg");
+    expect(paths).toContain("/images/about/jars.jpeg");
     expect(paths).toContain("/images/services/nursery-design.png");
     expect(paths).toContain("/images/services/tissue-cultures.png");
     // dispensary-shelf.png is in public/ but not yet referenced in source — remove when wired up
