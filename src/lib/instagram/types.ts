@@ -21,7 +21,7 @@ export interface InstagramPost {
 export interface GraphMediaResponse {
   data: Array<{
     id: string;
-    media_type: InstagramMediaType;
+    media_type: string;
     media_url: string;
     thumbnail_url?: string;
     permalink: string;

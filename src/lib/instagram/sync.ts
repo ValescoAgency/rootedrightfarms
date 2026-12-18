@@ -139,7 +139,10 @@ export async function runInstagramSync(deps: SyncDeps): Promise<SyncResult> {
   }
 
   const clean = payload.data
-    .filter((d) => isMediaType(d?.media_type))
+    .filter(
+      (d): d is typeof d & { media_type: InstagramMediaType } =>
+        isMediaType(d?.media_type),
+    )
     .filter((d) => typeof d.id === "string" && typeof d.media_url === "string")
     .slice(0, limit)
     .map((d) => ({

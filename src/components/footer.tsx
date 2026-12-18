@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Instagram } from "lucide-react";
+import { InstagramIcon } from "./instagram-icon";
 import { primaryNav, socialLinks } from "@/lib/nav";
 import { getSiteConfig } from "@/lib/site-config";
 import { NewsletterSignup } from "@/components/newsletter-signup";
@@ -111,7 +111,7 @@ export function Footer() {
                   aria-label={`${s.label} (opens in new tab)`}
                   className="text-[var(--color-ink)] hover:text-[var(--color-accent)] transition-colors min-h-[44px] inline-flex items-center"
                 >
-                  <Instagram size={20} aria-hidden />
+                  <InstagramIcon aria-hidden />
                 </a>
               </li>
             ))}

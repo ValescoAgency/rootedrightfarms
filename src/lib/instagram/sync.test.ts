@@ -173,7 +173,6 @@ describe("runInstagramSync", () => {
     const deps = makeDeps({
       graphLatest: async () => ({
         data: [
-          // @ts-expect-error -- intentional unknown type
           { id: "bad", media_type: "STORY", media_url: "x", permalink: "p", timestamp: "t" },
           {
             id: "ok",
