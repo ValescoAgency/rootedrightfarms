@@ -72,38 +72,6 @@ async function snapshotImageStates(
   }, selector);
 }
 
-/**
- * Resolves when every <img> matching the selector has finished loading
- * (`naturalWidth > 0`). Uses `naturalWidth` rather than layout metrics so the
- * check survives responsive variants that are `display: none` at the current
- * breakpoint — the browser still fetches and decodes them, so a broken path
- * or a failed decode shows up either way.
- */
-async function waitForAllImagesLoaded(
-  page: import("@playwright/test").Page,
-  selector: string,
-) {
-  try {
-    await page.waitForFunction(
-      (sel) => {
-        const imgs = Array.from(
-          document.querySelectorAll<HTMLImageElement>(sel),
-        );
-        if (imgs.length === 0) return false;
-        return imgs.every((img) => img.complete && img.naturalWidth > 0);
-      },
-      selector,
-      { timeout: IMG_WAIT },
-    );
-  } catch (err) {
-    const states = await snapshotImageStates(page, selector);
-    throw new Error(
-      `waitForAllImagesLoaded(${JSON.stringify(selector)}) timed out. ` +
-        `imgs=${JSON.stringify(states)}. cause=${(err as Error).message}`,
-    );
-  }
-}
-
 async function waitForAnyImageLoaded(
   page: import("@playwright/test").Page,
   selector: string,
