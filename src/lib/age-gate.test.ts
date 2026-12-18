@@ -17,6 +17,13 @@ describe("isExemptPath", () => {
     expect(isExemptPath("/api/health")).toBe(true);
   });
 
+  it("allows Vercel Analytics on the age check without exempting other routes", () => {
+    expect(isExemptPath("/_vercel/insights/script.js")).toBe(true);
+    expect(isExemptPath("/_vercel/insights/view")).toBe(true);
+    expect(isExemptPath("/_vercel/insights/event")).toBe(true);
+    expect(isExemptPath("/_vercel/insights-other/view")).toBe(false);
+  });
+
   it("passes through static assets by extension", () => {
     expect(isExemptPath("/favicon.ico")).toBe(true);
     expect(isExemptPath("/logo.svg")).toBe(true);
